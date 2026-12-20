@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Letreiro from '../components/Letreiro.astro';
+---
+<Base titulo="Página não encontrada" interna>
+  <section class="secao pagina-erro">
+    <div class="container">
+      <div class="painel">
+        <div class="letreiro-apagado"><Letreiro variante="neon" apagado /></div>
+        <h1>Página não encontrada</h1>
+        <p>O endereço que você abriu não existe ou foi movido.</p>
+        <div class="acao"><a class="btn btn-telefone" href="/">Voltar para a página inicial</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .painel { background: var(--preto); color: var(--texto-claro); border-radius: var(--raio-painel); padding: clamp(1.5rem, 1rem + 4vw, 4rem); display: grid; gap: var(--esp-3); justify-items: start; }
+  .letreiro-apagado { width: min(100%, 30rem); }
+  .painel h1 { margin: 0; font-size: var(--t-titulo); letter-spacing: -.035em; }
+  .painel p { margin: 0; font-size: var(--t-destaque); line-height: 1.25; color: var(--texto-claro-suave); max-width: 24ch; }
+  .pagina-erro { padding-top: var(--esp-3); }
+</style>

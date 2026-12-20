@@ -1,12 +1,26 @@
 ---
 import { site } from '../data/site';
+interface Props { neutro?: boolean }
+const { neutro = false } = Astro.props;
 const ano = new Date().getFullYear();
+// Separa o CEP do resto do endereço, para ele nunca quebrar de linha.
+const partesEndereco = /^(.*?)(\d{5}-\d{3})\s*$/.exec(site.endereco);
+const ruaEndereco = partesEndereco ? partesEndereco[1] : site.endereco;
+const cep = partesEndereco ? partesEndereco[2] : '';
 ---
-<footer>
+<footer class:list={{ neutro }}>
   <div class="container">
-    <p>© {ano} {site.nome} · {site.endereco}</p>
+    {!neutro && <p class="nome">{site.nome}</p>}
+    <p>© {ano} {site.nome}. {ruaEndereco}{cep && <span class="nowrap">{cep}</span>}</p>
   </div>
 </footer>
 <style>
-  footer { background: var(--cor-escura); color: #bbb; padding: 1.5rem 0 5rem; font-size: .9rem; text-align: center; }
+  /* Curto: o botão flutuante (56px + 16px de folga) não cobre o texto porque o parágrafo para antes dele */
+  /* Bloco azul do mascote fecha a página: branco sobre #1478cc dá 4,57:1 */
+  footer { background: var(--azul); color: var(--branco); padding: var(--esp-4) 0; font-size: var(--t-pequeno); font-weight: 500; }
+  footer.neutro { background: var(--cinza-1); border-top: 1px solid var(--fio); color: var(--texto-suave); padding: var(--esp-3) 0; }
+  footer p { margin: 0; padding-right: 4.5rem; }
+  footer .nome { font-size: var(--t-destaque); font-weight: 700; letter-spacing: -.02em; margin-bottom: var(--esp-1); }
+  @media (min-width: 720px) { footer p { padding-right: 0; } }
+  .nowrap { white-space: nowrap; }
 </style>

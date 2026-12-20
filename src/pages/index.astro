@@ -1,75 +1,364 @@
 ---
 import Base from '../layouts/Base.astro';
 import ItemCardapio from '../components/ItemCardapio.astro';
-import { site, linkWhatsapp } from '../data/site';
-import { cardapio } from '../data/cardapio';
+import Letreiro from '../components/Letreiro.astro';
+import Pictograma from '../components/Pictograma.astro';
+import { site, linkTelefone, usuarioInstagram, linkMapaEmbed, linkIfood } from '../data/site';
+import { cardapio, mostraPrecos } from '../data/cardapio';
+
+const telefone = linkTelefone();
+
+// Três estados do cardápio: 0 itens (linhas), parcial (categoria vazia com aviso), cheio.
+const temItens = cardapio.some((c) => c.itens.length > 0);
+const temHorarios = site.horarios.length > 0;
+const mapaEmbed = linkMapaEmbed();
+const usuario = usuarioInstagram();
+const ifood = linkIfood();
+// Horário no topo só quando vale para todos os dias (uma linha só).
+const horarioUnico = site.horarios.length === 1 ? site.horarios[0] : undefined;
+const busca = encodeURIComponent(`${site.nome}, ${site.endereco}`);
+// Separa o CEP do resto do endereço, para ele nunca quebrar de linha.
+const partesEndereco = /^(.*?)(\d{5}-\d{3})\s*$/.exec(site.endereco);
+const ruaEndereco = partesEndereco ? partesEndereco[1] : site.endereco;
+const cep = partesEndereco ? partesEndereco[2] : '';
 ---
 <Base>
-  <section class="hero">
+  <section class="hero" data-contato>
     <div class="container">
-      <h1>{site.nome}</h1>
-      <p class="slogan">{site.slogan}</p>
-      <div class="botoes">
-        <a class="btn btn-whatsapp" href={linkWhatsapp(`Olá, ${site.nome}! Gostaria de fazer um pedido.`)} target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
-        <a class="btn btn-claro" href="#cardapio">Ver cardápio</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="cardapio">
-    <div class="container">
-      <h2>Cardápio</h2>
-      <nav class="abas">
-        {cardapio.map((c) => <a href={`#${c.id}`}>{c.titulo}</a>)}
-      </nav>
-      {cardapio.map((categoria) => (
-        <div class="categoria" id={categoria.id}>
-          <h3 class="titulo-cat">{categoria.titulo}</h3>
-          <div class="grade">
-            {categoria.itens.map((item) => <ItemCardapio item={item} />)}
+      <div class="hero-painel">
+        <div class="hero-texto">
+          <h1><Letreiro variante="neon" /><span class="sr-only">{site.nome}</span></h1>
+          <p class="slogan">{site.slogan}</p>
+          <div class="botoes">
+            {ifood && <a class="btn btn-ifood" href={ifood} target="_blank" rel="noopener noreferrer" data-contato>Pedir no iFood</a>}
+            <a class={ifood ? 'btn btn-claro' : 'btn btn-telefone'} href={telefone} data-contato>
+              Ligar <span class="nowrap">{site.telefoneExibicao}</span>
+            </a>
           </div>
+          {(site.avaliacao || horarioUnico) && (
+            <div class="meta">
+              {site.avaliacao && (
+                <p class="prova">
+                  <svg class="estrela" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+                  <span>{site.avaliacao.nota} no Google, {site.avaliacao.total} avaliações</span>
+                </p>
+              )}
+              {horarioUnico && <p class="hora-topo">{horarioUnico.dias}, {horarioUnico.horas}</p>}
+            </div>
+          )}
         </div>
-      ))}
+        <div class="porta">
+          <img class="mascote" src="/marca/mascote.webp" width="399" height="501" alt="Mascote da Cesar Burg, um chef de avental amarelo com um hambúrguer" decoding="async" fetchpriority="high" />
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="horarios" class="faixa">
-    <div class="container duas-colunas">
-      <div>
-        <h2>Horários</h2>
-        <ul class="horarios">
-          {site.horarios.map((h) => <li><span>{h.dias}</span><strong>{h.horas}</strong></li>)}
+  <section id="cardapio" class:list={['secao', 'cardapio', { 'cardapio-vazio': !temItens }]}>
+    <div class="container cabeca">
+      <h2>Cardápio<span class="destaque">da Cesar Burg</span></h2>
+      <p>{site.descricao}</p>
+    </div>
+
+    {temItens && (
+      <nav class="barra" aria-label="Categorias do cardápio">
+        <ul>
+          {cardapio.map((c) => <li><a href={`#${c.id}`}>{c.titulo}</a></li>)}
         </ul>
-      </div>
-      <div id="contato">
-        <h2>Contato</h2>
-        <p>📍 {site.endereco}</p>
-        <p>📞 <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">{site.telefoneExibicao}</a></p>
-        {site.instagram && <p>📸 <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">@{site.instagram}</a></p>}
-        {site.mapaEmbed
-          ? <iframe class="mapa" src={site.mapaEmbed} loading="lazy" title="Mapa"></iframe>
-          : <a class="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.endereco)}`} target="_blank" rel="noopener">Ver no mapa</a>}
+      </nav>
+    )}
+
+    <div class="container conteudo">
+      {temItens ? (
+        <>
+          {cardapio.map((categoria) => (
+            <section class="categoria" id={categoria.id} aria-labelledby={`titulo-${categoria.id}`}>
+              <h3 class="titulo-cat" id={`titulo-${categoria.id}`}>{categoria.titulo}</h3>
+              {categoria.itens.length > 0 ? (
+                <ul class="itens">
+                  {categoria.itens.map((item) => <ItemCardapio item={item} />)}
+                </ul>
+              ) : (
+                <p class="sem-itens">Consulte as opções com a gente</p>
+              )}
+            </section>
+          ))}
+          <div class="aviso-cardapio" data-contato>
+            <p>{mostraPrecos ? 'Escolheu? Peça agora' : 'Consulte os preços com a gente'}</p>
+            <div class="aviso-botoes">
+              {ifood && <a class="btn" href={ifood} target="_blank" rel="noopener noreferrer" data-contato>Pedir no iFood</a>}
+              <a class={ifood ? 'btn btn-contorno' : 'btn'} href={telefone} data-contato>
+                Ligar <span class="nowrap">{site.telefoneExibicao}</span>
+              </a>
+            </div>
+            {ifood && <small>Os preços do iFood podem ser diferentes dos da loja.</small>}
+          </div>
+        </>
+      ) : (
+        <>
+          <ul class="linhas-categorias">
+            {cardapio.map((c) => (
+              <li class="linha-categoria">
+                <span class="icone"><Pictograma nome={c.figura} /></span>
+                <h3>{c.titulo}</h3>
+              </li>
+            ))}
+          </ul>
+          <div class="aviso-cardapio" data-contato>
+            <p>Consulte as opções e os preços com a gente</p>
+            <a class="btn" href={telefone} data-contato>
+              Ligar <span class="nowrap">{site.telefoneExibicao}</span>
+            </a>
+          </div>
+        </>
+      )}
+      {site.faixaPreco && (
+        <p class="faixa-preco">{site.faixaPreco}, segundo clientes no Google{site.avaliacao && ` (${site.avaliacao.data})`}</p>
+      )}
+    </div>
+  </section>
+
+  <section id="horarios" class="secao secao-cinza">
+    <div class="container">
+      <h2>Horário<span class="destaque">e contato</span></h2>
+      <div class="cartoes">
+        <div class="cartao cartao-horario">
+          <span class="icone"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <h3>Horário</h3>
+          {temHorarios ? (
+            <ul class="horarios">
+              {site.horarios.map((h) => <li><span>{h.dias}</span><strong>{h.horas}</strong></li>)}
+            </ul>
+          ) : (
+            <p class="aviso-horario">Confirme o horário de hoje por telefone</p>
+          )}
+        </div>
+
+        <div class="cartao">
+          <span class="icone"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg></span>
+          <h3>Endereço</h3>
+          <address>{ruaEndereco}{cep && <span class="nowrap">{cep}</span>}</address>
+          {mapaEmbed
+            ? <iframe class="mapa" src={mapaEmbed} loading="lazy" title="Mapa da Cesar Burg"></iframe>
+            : <a class="btn btn-contorno" href={`https://www.google.com/maps/search/?api=1&query=${busca}`} target="_blank" rel="noopener noreferrer">Ver no mapa</a>}
+        </div>
+
+        <div class="cartao" id="contato" data-contato>
+          <span class="icone"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>
+          <h3>Telefone</h3>
+          <a class="telefone" href={telefone}><span class="nowrap">{site.telefoneExibicao}</span></a>
+          {usuario && <a class="link-azul" href={`https://instagram.com/${usuario}`} target="_blank" rel="noopener noreferrer">@{usuario} no Instagram</a>}
+        </div>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero {
-    background: linear-gradient(135deg, #e63946 0%, #f4a261 100%);
-    color: #fff; text-align: center; padding: 5rem 0 4.5rem;
+  /* ---------- Hero: painel preto arredondado com o letreiro neon e o mascote ---------- */
+  .hero { padding: var(--esp-2) 0 var(--respiro); }
+  .hero-painel {
+    position: relative; overflow: hidden; background: var(--preto); color: var(--texto-claro);
+    border-radius: var(--raio-painel); padding: clamp(1.25rem, .6rem + 3.5vw, 4rem) clamp(1.25rem, .6rem + 3.5vw, 4rem) 0;
+    display: grid; gap: var(--esp-2); align-items: end;
   }
-  .hero h1 { font-size: clamp(2.6rem, 9vw, 4.5rem); font-weight: 900; }
-  .slogan { font-size: 1.2rem; margin: 0 0 1.75rem; opacity: .95; }
-  .botoes { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
-  .abas { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
-  .abas a { text-decoration: none; padding: .4rem 1rem; border-radius: 999px; background: #fff; border: 1px solid #eadfd2; font-weight: 600; font-size: .9rem; }
-  .categoria { margin-bottom: 2.25rem; scroll-margin-top: 4.5rem; }
-  .titulo-cat { font-size: 1.3rem; border-left: 4px solid var(--cor-principal); padding-left: .6rem; margin-bottom: 1rem; }
-  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
-  .faixa { background: #fff; }
-  .duas-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem; }
-  .horarios { list-style: none; padding: 0; margin: 0; }
-  .horarios li { display: flex; justify-content: space-between; padding: .6rem 0; border-bottom: 1px dashed #ddd; }
-  .mapa { width: 100%; height: 260px; border: 0; border-radius: var(--raio); }
+  /* Piso: uma fileira de xadrez, único uso do padrão na primeira tela */
+  .hero-painel::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 1rem;
+    background: conic-gradient(#0b0b0c 25%, #ffffff 0 50%, #0b0b0c 0 75%, #ffffff 0) 0 0 / 1rem 1rem; opacity: .9;
+  }
+  .hero-texto { display: grid; gap: var(--esp-2); align-content: start; min-width: 0; padding-bottom: var(--esp-1); }
+  .hero h1 { margin: 0; width: min(100%, 34rem); }
+  .slogan { margin: 0; font-size: var(--t-base); line-height: 1.4; max-width: 30ch; text-wrap: balance; color: var(--texto-claro); }
+  .botoes { display: flex; flex-wrap: wrap; gap: var(--esp-1); }
+  .botoes .btn { flex: 1 1 auto; min-height: 3.25rem; }
+  .meta { display: flex; flex-wrap: wrap; column-gap: var(--esp-2); row-gap: 2px; }
+  .hora-topo, .prova { margin: 0; font-size: var(--t-pequeno); font-weight: 600; color: var(--texto-claro-suave); }
+  .prova { display: flex; align-items: center; gap: 6px; }
+  .estrela { color: var(--amarelo); flex: none; }
+
+  .porta { position: relative; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 1rem; min-width: 0; }
+  /* Halo azul do mascote atrás dele */
+  .porta::before {
+    content: ""; position: absolute; inset: 10% 5% 0; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(20 120 204 / .55), transparent);
+  }
+  .mascote { position: relative; display: block; width: min(60%, 210px); height: auto; }
+
+  @media (min-width: 900px) {
+    .hero-painel { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: var(--esp-3); min-height: 30rem; }
+    .hero-texto { align-self: center; padding-block: var(--esp-3) var(--esp-4); gap: var(--esp-3); }
+    .slogan { font-size: var(--t-destaque); line-height: 1.25; max-width: 24ch; }
+    .botoes .btn { flex: 0 0 auto; }
+    .mascote { width: min(100%, 360px); }
+  }
+
+  /* Único efeito de rolagem da página: o painel recua um pouco ao sair da tela */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-painel { animation: recua linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+      @keyframes recua { to { scale: .96; opacity: .55; } }
+    }
+  }
+
+  /* ---------- Cardápio: texto e espaço, sem caixas ---------- */
+  .cardapio { padding-top: 0; }
+  .cabeca { display: grid; gap: var(--esp-2); padding-top: var(--respiro); padding-bottom: var(--esp-4); align-items: end; }
+  .cabeca h2 { margin: 0; }
+  .cabeca p { margin: 0; color: var(--texto-suave); font-size: var(--t-base); }
+  @media (min-width: 900px) {
+    .cabeca { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: var(--esp-4); }
+  }
+
+  /* Barra de categorias: grudada, fundo opaco, fio de 1px */
+  .barra {
+    position: sticky; top: 0; z-index: 20; height: var(--h-barra);
+    background: var(--branco); border-block: 1px solid var(--fio);
+  }
+  @media (min-width: 960px) { .barra { top: var(--h-topo); } }
+  .barra ul {
+    position: relative; list-style: none; margin: 0; height: 100%;
+    padding: 0 max(var(--margem), calc((100vw - var(--largura)) / 2));
+    display: flex; align-items: center; gap: var(--esp-1);
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .barra ul::-webkit-scrollbar { display: none; }
+  .barra li { flex: none; }
+  .barra a {
+    display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 var(--esp-2);
+    border: 1px solid var(--fio-forte); border-radius: 999px; background: var(--branco);
+    font-size: var(--t-pequeno); font-weight: 600; text-decoration: none; white-space: nowrap;
+    transition: background-color .16s, color .16s, border-color .16s;
+  }
+  .barra a:hover { background: var(--cinza-1); border-color: var(--texto); }
+  /* Categoria em leitura: preta e em negrito (preto = secundário cheio) */
+  .barra a[aria-current="true"] { background: var(--preto); border-color: var(--preto); color: var(--branco); font-weight: 800; }
+
+  .conteudo { padding-top: var(--esp-3); }
+  .categoria { margin: 0 0 var(--esp-4); scroll-margin-top: calc(var(--altura-fixa) + var(--esp-2)); }
+  .titulo-cat { margin: 0 0 var(--esp-1); font-size: var(--t-destaque); letter-spacing: -.025em; text-wrap: balance; }
+  .icone {
+    flex: none; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem;
+    border-radius: 10px; background: var(--azul); color: var(--branco);
+  }
+  .icone :global(.pictograma) { width: 1.5rem; height: 1.5rem; }
+  .sem-itens { margin: 0; padding: .85rem 0; border-top: 1px solid var(--fio); font-weight: 600; color: var(--texto-suave); }
+
+  .itens { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--esp-4); }
+  @media (min-width: 640px) { .itens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Cardápio sem itens: uma linha por categoria */
+  .linhas-categorias { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--esp-4); }
+  @media (min-width: 640px) { .linhas-categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .linha-categoria { display: flex; align-items: center; gap: var(--esp-2); padding: var(--esp-2) 0; border-top: 1px solid var(--fio); }
+  .linha-categoria h3 { margin: 0; overflow-wrap: anywhere; }
+
+  /* Bloco amarelo: a ação de pedir no fim do cardápio */
+  .aviso-cardapio {
+    margin-top: var(--esp-2); padding: clamp(1.5rem, 1rem + 3vw, 3rem); background: var(--amarelo); color: var(--preto);
+    border-radius: var(--raio-painel); display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2);
+  }
+  .aviso-cardapio p { margin: 0; font-size: var(--t-titulo); font-weight: 700; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+  .aviso-botoes { display: flex; flex-wrap: wrap; gap: var(--esp-1); }
+  .aviso-cardapio small { font-size: var(--t-pequeno); }
+  .aviso-cardapio .btn-contorno { border-color: var(--preto); }
+  .aviso-cardapio .btn:not(.btn-contorno):hover { background: #2b2b30; }
+  @media (min-width: 900px) {
+    .aviso-cardapio { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--esp-4); }
+    .aviso-cardapio small { flex-basis: 100%; }
+  }
+
+  .faixa-preco { margin: var(--esp-2) 0 0; font-size: var(--t-pequeno); color: var(--texto-suave); }
+
+  /* ---------- Horário, endereço e telefone: três cartões de borda fina ---------- */
+  #horarios h2 { margin-bottom: var(--esp-4); }
+  .cartoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-2); }
+  @media (min-width: 900px) { .cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-3); } }
+  .cartao {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2);
+    background: var(--branco); border: 1px solid var(--fio); border-radius: var(--raio-cartao);
+    padding: var(--esp-3); min-width: 0; scroll-margin-top: var(--altura-fixa);
+  }
+  .cartao h3 { margin: 0; }
+  /* Canto xadrez: pequeno, só no cartão de horário */
+  .cartao-horario::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 3rem; height: 1.5rem;
+    background: conic-gradient(#0b0b0c 25%, #ffffff 0 50%, #0b0b0c 0 75%, #ffffff 0) 0 0 / 1.5rem 1.5rem;
+    border-bottom-left-radius: 8px;
+  }
+  .horarios { list-style: none; padding: 0; margin: 0; width: 100%; }
+  .horarios li { display: flex; justify-content: space-between; gap: var(--esp-2); padding: .7rem 0; border-top: 1px solid var(--fio); }
+  .aviso-horario { margin: 0; font-weight: 600; }
+  address { font-style: normal; font-size: var(--t-base); }
+  .mapa { width: 100%; height: 180px; border: 0; border-radius: 12px; }
+  .telefone {
+    display: inline-flex; align-items: center; min-height: var(--alvo); font-size: var(--t-destaque); font-weight: 700;
+    letter-spacing: -.02em; color: var(--azul-forte); text-decoration: none; text-underline-offset: .2em;
+  }
+  .telefone:hover { text-decoration: underline; }
+  .link-azul { display: inline-flex; align-items: center; min-height: var(--alvo); font-weight: 600; color: var(--azul-forte); text-underline-offset: .2em; }
+  .nowrap { white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) { .barra a { transition: none; } }
 </style>
+
+<script>
+  // Barra de categorias: marca com aria-current="true" a categoria em leitura e a traz à vista
+  // dentro da própria barra (scrollTo na lista, nunca scrollIntoView). Sem JS, é só uma lista de links.
+  const barra = document.querySelector<HTMLElement>('.barra');
+  const lista = barra?.querySelector<HTMLElement>('ul');
+  const secoes = document.querySelectorAll<HTMLElement>('.categoria');
+  if (barra && lista && secoes.length > 0) {
+    const links = Array.from(lista.querySelectorAll<HTMLAnchorElement>('a'));
+    const reduzido = matchMedia('(prefers-reduced-motion: reduce)');
+    let atual = '';
+    let agendado = false;
+    let travadoAte = 0;
+
+    const trazerParaVista = (link: HTMLAnchorElement) => {
+      const esquerda = link.offsetLeft - (lista.clientWidth - link.offsetWidth) / 2;
+      lista.scrollTo({ left: Math.max(0, esquerda), behavior: reduzido.matches ? 'auto' : 'smooth' });
+    };
+    const definir = (id: string) => {
+      if (id === atual) return;
+      atual = id;
+      let marcado: HTMLAnchorElement | undefined;
+      for (const link of links) {
+        if (id && link.getAttribute('href') === `#${id}`) { link.setAttribute('aria-current', 'true'); marcado = link; }
+        else link.removeAttribute('aria-current');
+      }
+      if (marcado) trazerParaVista(marcado);
+    };
+    const marcar = () => {
+      agendado = false;
+      if (performance.now() < travadoAte) return;
+      // Mesma medida do CSS: o scroll-margin-top das categorias (barras fixas + respiro).
+      const linha = parseFloat(getComputedStyle(secoes[0]).scrollMarginTop) + 2;
+      let id = '';
+      secoes.forEach((secao) => { if (secao.getBoundingClientRect().top <= linha) id = secao.id; });
+      definir(id);
+    };
+    const agendar = () => { if (!agendado) { agendado = true; requestAnimationFrame(marcar); } };
+
+    // Clique: acende na hora e ignora o scroll intermediário da rolagem suave
+    links.forEach((link) => link.addEventListener('click', () => {
+      definir((link.getAttribute('href') || '').slice(1));
+      // Ignora a rolagem intermediária até o fim dela (scrollend), com tempo máximo de segurança.
+      travadoAte = Infinity;
+      let solto = false;
+      const soltar = () => {
+        if (solto) return;
+        solto = true;
+        clearTimeout(limite);
+        removeEventListener('scrollend', soltar);
+        travadoAte = 0;
+        agendar();
+      };
+      const limite = setTimeout(soltar, 2500);
+      addEventListener('scrollend', soltar, { once: true });
+    }));
+    addEventListener('scroll', agendar, { passive: true });
+    addEventListener('resize', agendar);
+    marcar();
+  }
+</script>

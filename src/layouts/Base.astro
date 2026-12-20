@@ -2,13 +2,15 @@
 import { site } from '../data/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import BotaoWhatsapp from '../components/BotaoWhatsapp.astro';
+import BotaoLigar from '../components/BotaoLigar.astro';
 import '../styles/global.css';
 
 interface Props {
   titulo?: string;
+  // Página interna (ex.: 404): sem botão flutuante e com rodapé neutro.
+  interna?: boolean;
 }
-const { titulo } = Astro.props;
+const { titulo, interna = false } = Astro.props;
 const tituloPagina = titulo ? `${titulo} | ${site.nome}` : `${site.nome} - ${site.slogan}`;
 ---
 <!doctype html>
@@ -17,6 +19,8 @@ const tituloPagina = titulo ? `${titulo} | ${site.nome}` : `${site.nome} - ${sit
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="color-scheme" content="light" />
     <title>{tituloPagina}</title>
     <meta name="description" content={site.descricao} />
     <meta property="og:title" content={tituloPagina} />
@@ -26,7 +30,7 @@ const tituloPagina = titulo ? `${titulo} | ${site.nome}` : `${site.nome} - ${sit
   <body>
     <Header />
     <main><slot /></main>
-    <Footer />
-    <BotaoWhatsapp />
+    <Footer neutro={interna} />
+    {!interna && <BotaoLigar />}
   </body>
 </html>

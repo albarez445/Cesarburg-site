@@ -1,29 +1,29 @@
 ---
-import type { Item } from '../data/cardapio';
-import { linkWhatsapp, formatarPreco } from '../data/site';
+import { mostraPrecos, type Item } from '../data/cardapio';
+import { formatarPreco } from '../data/site';
 interface Props { item: Item }
 const { item } = Astro.props;
-const mensagem = `Olá! Quero pedir: 1x ${item.nome} (${formatarPreco(item.preco)})`;
+// Preço 0 é válido: por isso a checagem é !== undefined, não um "if (item.preco)".
+const temPreco = mostraPrecos && item.preco !== undefined;
 ---
-<article class="item">
-  {item.imagem && <img src={item.imagem} alt={item.nome} loading="lazy" />}
-  <div class="info">
-    <h3>{item.nome} {item.destaque && <span class="selo">Mais pedido</span>}</h3>
-    {item.descricao && <p>{item.descricao}</p>}
+<li class:list={['item', { 'com-foto': item.imagem }]}>
+  <div class="linha">
+    {item.imagem && <img class="foto" src={item.imagem} alt={item.nome} width="64" height="64" loading="lazy" decoding="async" />}
+    <div class="texto">
+      <h4 class="nome">{item.nome}{item.destaque && <span class="selo">Mais pedido</span>}</h4>
+      {item.descricao && <p class="descricao">{item.descricao}</p>}
+    </div>
+    {temPreco && <strong class="preco">{formatarPreco(item.preco as number)}</strong>}
   </div>
-  <div class="acao">
-    <strong>{formatarPreco(item.preco)}</strong>
-    <a class="pedir" href={linkWhatsapp(mensagem)} target="_blank" rel="noopener">Pedir</a>
-  </div>
-</article>
+</li>
 <style>
-  .item { background: var(--cor-card); border-radius: var(--raio); padding: 1rem; display: flex; flex-direction: column; gap: .75rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-  img { border-radius: calc(var(--raio) - 4px); aspect-ratio: 4/3; object-fit: cover; }
-  h3 { font-size: 1.1rem; }
-  p { margin: 0; color: var(--cor-suave); font-size: .92rem; }
-  .info { flex: 1; }
-  .selo { font-size: .7rem; background: #ffe08a; color: #6b4b00; padding: .15rem .5rem; border-radius: 999px; vertical-align: middle; }
-  .acao { display: flex; justify-content: space-between; align-items: center; }
-  strong { font-size: 1.15rem; color: var(--cor-principal); }
-  .pedir { background: var(--whatsapp); color: #08361b; font-weight: 700; text-decoration: none; padding: .45rem 1rem; border-radius: 999px; font-size: .9rem; }
+  /* Linha leve: sem caixa, só um fio entre itens. A grade fica na lista pai. */
+  .item { border-top: 1px solid var(--fio); }
+  .linha { display: flex; align-items: flex-start; gap: var(--esp-2); padding: .75rem 0; min-height: var(--alvo); }
+  .foto { flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+  .texto { flex: 1; min-width: 0; }
+  .nome { margin: 0; font-size: var(--t-base); font-weight: 700; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .descricao { margin: .15rem 0 0; color: var(--texto-suave); font-size: var(--t-pequeno); line-height: 1.45; overflow-wrap: anywhere; }
+  .selo { display: block; width: fit-content; font-size: .75rem; background: var(--amarelo); color: var(--preto); padding: .1rem .55rem; border-radius: 999px; font-weight: 700; letter-spacing: 0; margin-top: .35rem; }
+  .preco { flex: none; font-size: var(--t-base); font-weight: 700; line-height: 1.25; color: var(--preto); font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

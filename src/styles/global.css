@@ -1,35 +1,144 @@
+/*
+  Identidade Cesar Burg: amarelo e azul do mascote com presença (ação, títulos,
+  ícones, faixas), preto no painel do letreiro e branco como base. O cinza muito
+  claro é só apoio para alternar seções. Cartões de 1px sem sombra, cantos de 12 a 16px.
+  Ciano, violeta e âmbar existem só para o letreiro neon "cesar burg".
+  Texto, links e botões têm tokens próprios, escolhidos pelo contraste (WCAG AA).
+*/
 :root {
-  --cor-principal: #e63946;
-  --cor-escura: #1d1d1f;
-  --cor-fundo: #fffaf3;
-  --cor-card: #ffffff;
-  --cor-texto: #2b2b2b;
-  --cor-suave: #6b6b6b;
-  --whatsapp: #25d366;
-  --raio: 14px;
-  --largura: 1080px;
+  /* Cores do mascote */
+  --preto: #0b0b0c;
+  --branco: #ffffff;
+  --amarelo: #ffd51a;
+  --amarelo-forte: #f2c200; /* hover do botão amarelo */
+  /* Azul da camiseta do mascote: 4,58:1 com branco (títulos grandes, ícones, texto branco sobre azul) */
+  --azul: #1478cc;
+  --azul-forte: #0f62a8;    /* azul para texto pequeno sobre claro e hover */
+
+  /* Superfícies */
+  --cinza-1: #f6f6f7;       /* seção alternada */
+  --fio: #e4e4e7;           /* borda de 1px */
+  --fio-forte: #c9c9d0;
+
+  /* Neon: só no letreiro */
+  --neon-ciano: #6df5ff;
+  --neon-violeta: #a56bff;
+  --led-ambar: #ffab1f;
+
+  /* Texto */
+  --texto: #0b0b0c;
+  --texto-suave: #52525b;      /* 7,7:1 sobre branco, 7,2:1 sobre o cinza claro */
+  --texto-claro: #ffffff;      /* sobre preto e azul */
+  --texto-claro-suave: #c4c4cc;/* sobre preto */
+  --texto-link: var(--azul-forte);
+
+  /* Botões */
+  --btn-principal: #ffd51a;
+  --btn-principal-texto: #0b0b0c;
+  --btn-apoio: #0b0b0c;
+  --btn-apoio-texto: #ffffff;
+
+  /* Foco */
+  --cor-foco: var(--azul-forte);
+  --cor-foco-escuro: #ffd51a;
+
+  /* Nomes usados pelos componentes */
+  --cor-fundo: var(--branco);
+  --cor-texto: var(--texto);
+  --cor-suave: var(--texto-suave);
+  --cor-principal: var(--btn-principal);
+  --cor-escura: var(--preto);
+  --parede: var(--preto);
+
+  /* Tipografia (só fontes do sistema) */
+  --fonte-texto: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
+  --fonte-letreiro: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Varela Round', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+
+  /* Escala fluida: quatro tamanhos */
+  --t-pequeno: .875rem;
+  --t-base: clamp(1rem, .96rem + .2vw, 1.0625rem);
+  --t-destaque: clamp(1.25rem, 1.08rem + .8vw, 1.625rem);
+  --t-titulo: clamp(2.25rem, 1.3rem + 4.2vw, 3.75rem);
+
+  /* Espaços: módulo = casa do xadrez (32px) */
+  --modulo: 2rem;
+  --esp-1: calc(var(--modulo) / 4);  /* 8px  */
+  --esp-2: calc(var(--modulo) / 2);  /* 16px */
+  --esp-3: var(--modulo);            /* 32px */
+  --esp-4: calc(var(--modulo) * 2);  /* 64px */
+  --esp-5: calc(var(--modulo) * 3);  /* 96px */
+  /* Respiro vertical das seções, fluido */
+  --respiro: clamp(3rem, 2rem + 5vw, 6rem);
+  /* Xadrez do piso: casa de 32px (usado com parcimônia) */
+  --xadrez: conic-gradient(#0b0b0c 25%, #ffffff 0 50%, #0b0b0c 0 75%, #ffffff 0) 0 0 / var(--modulo) var(--modulo);
+
+  /* Raios */
+  --raio: 12px;      /* botões */
+  --raio-cartao: 16px;
+  --raio-painel: clamp(20px, 3vw, 32px);
+  --alvo: 2.75rem; /* 44px */
+  --largura: 1180px;
+
+  /* Barras fixas. No celular só a barra de categorias gruda (o cabeçalho rola);
+     a partir de 960px grudam as duas. --altura-fixa é a única medida usada em
+     scroll-margin-top (seções e categorias) e lida pelo script do índice. */
+  --h-topo: 3.5rem;
+  --h-barra: 3.5rem;
+  --altura-fixa: var(--h-barra);
+
+  --margem: clamp(1rem, .5rem + 2.5vw, 2rem);
+  --vao: var(--esp-2);
 }
+
+@media (min-width: 960px) { :root { --altura-fixa: calc(var(--h-topo) + var(--h-barra)); } }
+
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--branco); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  line-height: 1.5;
+  font-family: var(--fonte-texto);
+  background: var(--branco);
+  color: var(--texto);
+  line-height: 1.55;
+  overflow-x: clip;
+  font-size: var(--t-base);
 }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
-.container { width: min(100% - 2rem, var(--largura)); margin-inline: auto; }
-section { padding: 3.5rem 0; scroll-margin-top: 4rem; }
-h1, h2, h3 { line-height: 1.15; margin: 0 0 .5rem; }
-h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.container { width: min(100% - 2 * var(--margem), var(--largura)); margin-inline: auto; }
+/* Seção da página: respiro fluido. Fundo cinza alterna com branco. */
+.secao { padding: var(--respiro) 0; scroll-margin-top: var(--altura-fixa); }
+.secao-cinza { background: var(--cinza-1); }
+h1, h2, h3, h4 { line-height: 1.1; margin: 0 0 var(--esp-2); font-family: var(--fonte-texto); font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: var(--t-titulo); letter-spacing: -.035em; line-height: 1.02; }
+h3 { font-size: var(--t-destaque); }
+/* Segunda linha do título em azul */
+.destaque { display: block; color: var(--azul); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+small, .pequeno { font-size: var(--t-pequeno); }
+p { max-width: 60ch; }
+
+/* Foco visível: azul no claro, amarelo no escuro */
+:focus-visible { outline: 3px solid var(--cor-foco); outline-offset: 3px; border-radius: 4px; }
+.hero-painel :focus-visible, .pagina-erro :focus-visible, .aviso-cardapio :focus-visible { outline-color: var(--cor-foco-escuro); }
+
 .btn {
-  display: inline-flex; align-items: center; gap: .5rem;
-  padding: .8rem 1.4rem; border-radius: 999px; border: 0;
-  font-weight: 700; text-decoration: none; cursor: pointer;
-  background: var(--cor-principal); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: .7rem 1.4rem; border-radius: var(--raio); border: 2px solid var(--preto);
+  font: 700 var(--t-base)/1.2 var(--fonte-texto); text-decoration: none; cursor: pointer;
+  background: var(--btn-apoio); color: var(--btn-apoio-texto);
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
 }
-.btn:hover { filter: brightness(1.08); }
-.btn-whatsapp { background: var(--whatsapp); color: #08361b; }
-.btn-claro { background: #fff; color: var(--cor-escura); }
+.btn:hover { background: #2b2b30; border-color: #2b2b30; }
+.btn:active { transform: translateY(1px); }
+.btn-telefone, .btn-ifood { background: var(--btn-principal); color: var(--btn-principal-texto); border-color: var(--btn-principal); }
+.btn-telefone:hover, .btn-ifood:hover { background: var(--amarelo-forte); border-color: var(--amarelo-forte); }
+/* Botão secundário: contorno cinza sobre claro */
+.btn-contorno { background: var(--branco); color: var(--texto); border-color: var(--fio-forte); }
+.btn-contorno:hover { background: var(--cinza-1); border-color: var(--texto); }
+/* Botão secundário sobre preto */
+.btn-claro { background: transparent; color: var(--branco); border-color: rgba(255, 255, 255, .55); }
+.btn-claro:hover { background: var(--branco); border-color: var(--branco); color: var(--preto); }
+
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
