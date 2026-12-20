@@ -1,0 +1,32 @@
+---
+import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BotaoWhatsapp from '../components/BotaoWhatsapp.astro';
+import '../styles/global.css';
+
+interface Props {
+  titulo?: string;
+}
+const { titulo } = Astro.props;
+const tituloPagina = titulo ? `${titulo} | ${site.nome}` : `${site.nome} - ${site.slogan}`;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{tituloPagina}</title>
+    <meta name="description" content={site.descricao} />
+    <meta property="og:title" content={tituloPagina} />
+    <meta property="og:description" content={site.descricao} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <Header />
+    <main><slot /></main>
+    <Footer />
+    <BotaoWhatsapp />
+  </body>
+</html>

@@ -1,0 +1,35 @@
+:root {
+  --cor-principal: #e63946;
+  --cor-escura: #1d1d1f;
+  --cor-fundo: #fffaf3;
+  --cor-card: #ffffff;
+  --cor-texto: #2b2b2b;
+  --cor-suave: #6b6b6b;
+  --whatsapp: #25d366;
+  --raio: 14px;
+  --largura: 1080px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.5;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+.container { width: min(100% - 2rem, var(--largura)); margin-inline: auto; }
+section { padding: 3.5rem 0; scroll-margin-top: 4rem; }
+h1, h2, h3 { line-height: 1.15; margin: 0 0 .5rem; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .8rem 1.4rem; border-radius: 999px; border: 0;
+  font-weight: 700; text-decoration: none; cursor: pointer;
+  background: var(--cor-principal); color: #fff;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn-whatsapp { background: var(--whatsapp); color: #08361b; }
+.btn-claro { background: #fff; color: var(--cor-escura); }

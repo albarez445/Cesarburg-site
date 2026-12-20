@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import ItemCardapio from '../components/ItemCardapio.astro';
+import { site, linkWhatsapp } from '../data/site';
+import { cardapio } from '../data/cardapio';
+---
+<Base>
+  <section class="hero">
+    <div class="container">
+      <h1>{site.nome}</h1>
+      <p class="slogan">{site.slogan}</p>
+      <div class="botoes">
+        <a class="btn btn-whatsapp" href={linkWhatsapp(`Olá, ${site.nome}! Gostaria de fazer um pedido.`)} target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+        <a class="btn btn-claro" href="#cardapio">Ver cardápio</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="cardapio">
+    <div class="container">
+      <h2>Cardápio</h2>
+      <nav class="abas">
+        {cardapio.map((c) => <a href={`#${c.id}`}>{c.titulo}</a>)}
+      </nav>
+      {cardapio.map((categoria) => (
+        <div class="categoria" id={categoria.id}>
+          <h3 class="titulo-cat">{categoria.titulo}</h3>
+          <div class="grade">
+            {categoria.itens.map((item) => <ItemCardapio item={item} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="horarios" class="faixa">
+    <div class="container duas-colunas">
+      <div>
+        <h2>Horários</h2>
+        <ul class="horarios">
+          {site.horarios.map((h) => <li><span>{h.dias}</span><strong>{h.horas}</strong></li>)}
+        </ul>
+      </div>
+      <div id="contato">
+        <h2>Contato</h2>
+        <p>📍 {site.endereco}</p>
+        <p>📞 <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">{site.telefoneExibicao}</a></p>
+        {site.instagram && <p>📸 <a href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">@{site.instagram}</a></p>}
+        {site.mapaEmbed
+          ? <iframe class="mapa" src={site.mapaEmbed} loading="lazy" title="Mapa"></iframe>
+          : <a class="btn" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.endereco)}`} target="_blank" rel="noopener">Ver no mapa</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background: linear-gradient(135deg, #e63946 0%, #f4a261 100%);
+    color: #fff; text-align: center; padding: 5rem 0 4.5rem;
+  }
+  .hero h1 { font-size: clamp(2.6rem, 9vw, 4.5rem); font-weight: 900; }
+  .slogan { font-size: 1.2rem; margin: 0 0 1.75rem; opacity: .95; }
+  .botoes { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  .abas { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; }
+  .abas a { text-decoration: none; padding: .4rem 1rem; border-radius: 999px; background: #fff; border: 1px solid #eadfd2; font-weight: 600; font-size: .9rem; }
+  .categoria { margin-bottom: 2.25rem; scroll-margin-top: 4.5rem; }
+  .titulo-cat { font-size: 1.3rem; border-left: 4px solid var(--cor-principal); padding-left: .6rem; margin-bottom: 1rem; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .faixa { background: #fff; }
+  .duas-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem; }
+  .horarios { list-style: none; padding: 0; margin: 0; }
+  .horarios li { display: flex; justify-content: space-between; padding: .6rem 0; border-bottom: 1px dashed #ddd; }
+  .mapa { width: 100%; height: 260px; border: 0; border-radius: var(--raio); }
+</style>

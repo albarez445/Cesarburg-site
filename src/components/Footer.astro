@@ -1,0 +1,12 @@
+---
+import { site } from '../data/site';
+const ano = new Date().getFullYear();
+---
+<footer>
+  <div class="container">
+    <p>© {ano} {site.nome} · {site.endereco}</p>
+  </div>
+</footer>
+<style>
+  footer { background: var(--cor-escura); color: #bbb; padding: 1.5rem 0 5rem; font-size: .9rem; text-align: center; }
+</style>

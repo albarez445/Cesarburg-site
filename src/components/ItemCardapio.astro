@@ -1,0 +1,29 @@
+---
+import type { Item } from '../data/cardapio';
+import { linkWhatsapp, formatarPreco } from '../data/site';
+interface Props { item: Item }
+const { item } = Astro.props;
+const mensagem = `Olá! Quero pedir: 1x ${item.nome} (${formatarPreco(item.preco)})`;
+---
+<article class="item">
+  {item.imagem && <img src={item.imagem} alt={item.nome} loading="lazy" />}
+  <div class="info">
+    <h3>{item.nome} {item.destaque && <span class="selo">Mais pedido</span>}</h3>
+    {item.descricao && <p>{item.descricao}</p>}
+  </div>
+  <div class="acao">
+    <strong>{formatarPreco(item.preco)}</strong>
+    <a class="pedir" href={linkWhatsapp(mensagem)} target="_blank" rel="noopener">Pedir</a>
+  </div>
+</article>
+<style>
+  .item { background: var(--cor-card); border-radius: var(--raio); padding: 1rem; display: flex; flex-direction: column; gap: .75rem; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  img { border-radius: calc(var(--raio) - 4px); aspect-ratio: 4/3; object-fit: cover; }
+  h3 { font-size: 1.1rem; }
+  p { margin: 0; color: var(--cor-suave); font-size: .92rem; }
+  .info { flex: 1; }
+  .selo { font-size: .7rem; background: #ffe08a; color: #6b4b00; padding: .15rem .5rem; border-radius: 999px; vertical-align: middle; }
+  .acao { display: flex; justify-content: space-between; align-items: center; }
+  strong { font-size: 1.15rem; color: var(--cor-principal); }
+  .pedir { background: var(--whatsapp); color: #08361b; font-weight: 700; text-decoration: none; padding: .45rem 1rem; border-radius: 999px; font-size: .9rem; }
+</style>
