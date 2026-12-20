@@ -26,7 +26,7 @@ export const site: Site = {
   descricao:
     'Sanduíches fartos, salgados variados e panquecas, além de cafés e bebidas geladas, em lanchonete tradicional.',
   telefoneExibicao: '(35) 3622-3422',
-  instagram: '',
+  instagram: 'cesarburgitajuba',
   // Página da lanchonete no iFood. Deixe '' para esconder os botões "Pedir no iFood".
   ifood: 'https://www.ifood.com.br/delivery/itajuba-mg/cesar-burg-centro/a541efa9-d4c3-44b3-bf79-03bf0fc08b3b',
   endereco: 'R. Dr. João de Azevedo, 650 - Centro, Itajubá - MG, 37500-017',

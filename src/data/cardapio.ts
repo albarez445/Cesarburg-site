@@ -154,12 +154,6 @@ export const cardapio: Categoria[] = [
     ],
   },
   {
-    id: 'cafes',
-    titulo: 'Cafés',
-    figura: 'cafes',
-    itens: [],
-  },
-  {
     id: 'bebidas',
     titulo: 'Bebidas',
     figura: 'bebidas',
